@@ -15,7 +15,7 @@
     "forceConsistentCasingInFileNames": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
-    "types": ["vitest/jsdom"]
+    "types": ["vitest/jsdom", "vite/client"]
   },
   "include": ["src"]
 }

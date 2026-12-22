@@ -59,3 +59,41 @@ main {
   flex: 1;
   padding: 2rem;
 }
+
+.admin-login {
+  width: min(100%, 28rem);
+  margin: 2rem auto;
+}
+
+.admin-login form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+.admin-login input,
+.admin-login button,
+main button {
+  min-height: 2.75rem;
+  padding: 0.625rem 0.75rem;
+  font: inherit;
+}
+
+.admin-login input {
+  border: 1px solid #777;
+  border-radius: 0.375rem;
+}
+
+.admin-login button,
+main button {
+  border: 0;
+  border-radius: 0.375rem;
+  background: #8b3f63;
+  color: #fff;
+  cursor: pointer;
+}
+
+.admin-login button:disabled {
+  cursor: wait;
+  opacity: 0.7;
+}

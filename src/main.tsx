@@ -3,6 +3,10 @@ import ReactDOM from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import App from './App';
 import './index.css';
+import { AuthProvider } from './funcionalidades/auth/AuthProvider';
+import { RequireAdmin } from './funcionalidades/auth/RequireAdmin';
+import { AdminHome } from './paginas/admin/AdminHome';
+import { LoginAdmin } from './paginas/admin/LoginAdmin';
 
 const router = createBrowserRouter([
   {
@@ -25,10 +29,11 @@ const router = createBrowserRouter([
         path: 'checkout',
         Component: () => <h1>Checkout - placeholder</h1>
       },
+      { path: 'admin/login', Component: LoginAdmin },
       {
         path: 'admin',
-        Component: () => <h1>Admin - placeholder (login required)</h1>
-      }
+        element: <RequireAdmin><AdminHome /></RequireAdmin>,
+      },
     ]
   },
   {
@@ -39,6 +44,8 @@ const router = createBrowserRouter([
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    <AuthProvider>
+      <RouterProvider router={router} />
+    </AuthProvider>
   </React.StrictMode>
 );
