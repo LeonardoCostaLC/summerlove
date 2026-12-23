@@ -11,6 +11,12 @@ try {
 await db.exec(`
 create role anon; create role authenticated;
 create schema auth; grant usage on schema auth to authenticated,anon;
+create schema storage; grant usage on schema storage to authenticated,anon;
+create table storage.buckets(id text primary key,name text not null,public boolean not null,file_size_limit bigint,allowed_mime_types text[]);
+create table storage.objects(id uuid primary key default gen_random_uuid(),bucket_id text not null,name text not null);
+alter table storage.objects enable row level security;
+grant select,insert,update,delete on storage.objects to authenticated,anon;
+create function storage.foldername(text) returns text[] language sql immutable as $$ select (string_to_array($1,'/'))[1:array_length(string_to_array($1,'/'),1)-1] $$;
 create table auth.users(id uuid primary key,instance_id uuid,aud text,role text,email text,encrypted_password text,email_confirmed_at timestamptz);
 create function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid $$;
 create function auth.jwt() returns jsonb language sql stable as $$ select current_setting('request.jwt.claims', true)::jsonb $$;

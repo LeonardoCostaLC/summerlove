@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { useAuth } from '../../funcionalidades/auth/useAuth';
 import { getSupabaseClient } from '../../lib/supabase';
 import type { Categoria, Produto, StatusProduto, Variacao } from '../../tipos/database';
+import { ProductImageManager } from './ProductImageManager';
 import {
   hasDuplicateVariation,
   isOutOfStock,
@@ -263,6 +264,7 @@ export function AdminHome() {
           </div>
         </form>
       </section>}
+      {formOpen && editing && <ProductImageManager productId={editing.id} />}
       <div className="admin-product-list">{products.map(product => <article className="admin-product" key={product.id}><div className="admin-product-mark">♡</div><div className="admin-product-copy"><h3>{product.nome}</h3><p>{currency.format(product.preco_centavos / 100)} · {categories.find(c => c.id === product.categoria_id)?.nome ?? 'Sem categoria'}</p></div><span className={'admin-status is-' + product.status}>{product.status}</span><button type="button" onClick={() => startEdit(product)}>Editar</button>{product.status === 'publicado' || product.status === 'pausado' ? <button type="button" onClick={() => void cycleStatus(product)}>{product.status === 'publicado' ? 'Pausar' : 'Publicar'}</button> : null}{product.status !== 'arquivado' && <button type="button" onClick={() => void archiveProduct(product)}>Arquivar</button>}</article>)}</div>
     </section> : <section className="admin-panel">
       <div className="admin-panel-head"><h2>Categorias <span>{categories.length}</span></h2></div>
