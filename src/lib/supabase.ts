@@ -12,17 +12,35 @@ export function isLcProUrl(url: string | undefined): boolean {
   }
 }
 
+export function resolveSupabaseConfig(env: Record<string, string | undefined>): { url: string; publishableKey: string } | null {
+  const url = env.VITE_SUMMERLOVE_SUPABASE_URL || env.VITE_SUPABASE_URL;
+  const publishableKey = env.VITE_SUMMERLOVE_SUPABASE_ANON_KEY || env.VITE_SUPABASE_PUBLISHABLE_KEY;
+  if (!isLcProUrl(url) || !publishableKey || publishableKey.includes('sua-chave')) return null;
+  return { url: url!, publishableKey };
+}
+
+export function createSupabaseFetch(supabaseKey: string, fetcher: typeof fetch = fetch): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(typeof Request !== 'undefined' && input instanceof Request ? input.headers : undefined);
+    if (init?.headers) new Headers(init.headers).forEach((value, key) => headers.set(key, value));
+    const opaqueKey = supabaseKey.startsWith('sb_publishable_') || supabaseKey.startsWith('sb_secret_');
+    if (opaqueKey && headers.get('Authorization') === `Bearer ${supabaseKey}`) headers.delete('Authorization');
+    headers.set('apikey', supabaseKey);
+    return fetcher(input, { ...init, headers });
+  };
+}
+
 export function getSupabaseClient(): SupabaseClient | null {
   if (client !== undefined) return client;
 
-  const url = import.meta.env.VITE_SUMMERLOVE_SUPABASE_URL;
-  const publishableKey = import.meta.env.VITE_SUMMERLOVE_SUPABASE_ANON_KEY;
-  if (!isLcProUrl(url) || !publishableKey || publishableKey.includes('sua-chave')) {
+  const config = resolveSupabaseConfig(import.meta.env);
+  if (!config) {
     client = null;
     return client;
   }
 
-  client = createClient(url, publishableKey, {
+  client = createClient(config.url, config.publishableKey, {
+    global: { fetch: createSupabaseFetch(config.publishableKey) },
     auth: { autoRefreshToken: true, persistSession: true, detectSessionInUrl: true },
   });
   return client;
