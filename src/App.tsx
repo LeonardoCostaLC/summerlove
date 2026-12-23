@@ -6,7 +6,7 @@ function App() {
   return (
     <div className="app">
       <header>
-        <h1>Summer Love 027</h1>
+        <Link to="/" className="brand">Summer Love 027</Link>
         <nav>
           <Link to="/">Início</Link>
           <Link to="/sacola">Sacola</Link>

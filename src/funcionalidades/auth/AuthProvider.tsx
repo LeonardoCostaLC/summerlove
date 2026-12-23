@@ -15,7 +15,7 @@ async function readRole(userId: string): Promise<PapelUsuario | null> {
   if (!supabase) return null;
 
   const { data, error } = await supabase
-    .from('profiles')
+    .from('summerlove_profiles')
     .select('papel')
     .eq('id', userId)
     .maybeSingle();
@@ -37,45 +37,40 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
 
     let active = true;
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+    let revision = 0;
+    let expiry: ReturnType<typeof setTimeout>;
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
       if (!active) return;
-      setSession(nextSession);
-      if (!nextSession) {
+      const current = ++revision;
+      clearTimeout(expiry);
+      setPapel(null);
+      setSession(next);
+      setLoading(Boolean(next));
+      if (!next) return;
+      const remaining = (next.expires_at ?? 0) * 1000 - Date.now();
+      expiry = setTimeout(() => {
+        revision++;
+        setSession(null);
         setPapel(null);
         setLoading(false);
-      }
+      }, Math.max(0, remaining));
+      // Leave the Auth callback before starting another Supabase request.
+      setTimeout(async () => {
+        if (!active || current !== revision) return;
+        try {
+          const { data, error } = await supabase.rpc('summerlove_is_admin');
+          if (active && current === revision && !error && data === true) setPapel('admin');
+        } finally {
+          if (active && current === revision) setLoading(false);
+        }
+      }, 0);
     });
-
-    void supabase.auth.getSession().then(({ data, error }) => {
-      if (!active) return;
-      setSession(error ? null : data.session);
-      if (error || !data.session) {
-        setPapel(null);
-        setLoading(false);
-      }
-    });
-
     return () => {
       active = false;
+      clearTimeout(expiry);
       listener.subscription.unsubscribe();
     };
   }, [supabase]);
-
-  useEffect(() => {
-    if (!session) return;
-
-    let active = true;
-    setLoading(true);
-    void readRole(session.user.id).then((nextRole) => {
-      if (!active) return;
-      setPapel(nextRole);
-      setLoading(false);
-    });
-
-    return () => {
-      active = false;
-    };
-  }, [session]);
 
   const signIn = useCallback(async (email: string, password: string) => {
     const currentClient = getSupabaseClient();
@@ -90,8 +85,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       throw new Error('Esta conta não tem acesso ao painel administrativo.');
     }
 
-    setSession(data.session);
-    setPapel(role);
+    const factors = await currentClient.auth.mfa.listFactors();
+    const factor = factors.data?.totp.find(item => item.status === 'verified');
+    if (!factor) {
+      await currentClient.auth.signOut();
+      throw new Error('Configure o autenticador com a administração antes de entrar.');
+    }
+    return factor.id;
   }, []);
 
   const signOut = useCallback(async () => {
@@ -107,4 +107,3 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const value = useMemo(() => ({ loading, session, papel, signIn, signOut }), [loading, session, papel, signIn, signOut]);
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
-

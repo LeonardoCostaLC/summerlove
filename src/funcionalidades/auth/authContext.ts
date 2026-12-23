@@ -6,7 +6,7 @@ export interface AuthContextValue {
   loading: boolean;
   session: Session | null;
   papel: PapelUsuario | null;
-  signIn: (email: string, password: string) => Promise<void>;
+  signIn: (email: string, password: string) => Promise<string>;
   signOut: () => Promise<void>;
 }
 

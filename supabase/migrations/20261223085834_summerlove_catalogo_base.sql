@@ -1,6 +1,6 @@
 create extension if not exists pgcrypto;
 
-create table public.profiles (
+create table public.summerlove_profiles (
   id uuid primary key references auth.users (id) on delete cascade,
   nome text not null default '',
   telefone text,
@@ -9,7 +9,7 @@ create table public.profiles (
   updated_at timestamptz not null default now()
 );
 
-create table public.categorias (
+create table public.summerlove_categorias (
   id uuid primary key default gen_random_uuid(),
   nome text not null,
   slug text not null unique,
@@ -17,12 +17,12 @@ create table public.categorias (
   ativa boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint categorias_nome_nao_vazio check (length(trim(nome)) > 0)
+  constraint summerlove_categorias_nome_nao_vazio check (length(trim(nome)) > 0)
 );
 
-create table public.produtos (
+create table public.summerlove_produtos (
   id uuid primary key default gen_random_uuid(),
-  categoria_id uuid references public.categorias (id) on delete set null,
+  categoria_id uuid references public.summerlove_categorias (id) on delete set null,
   nome text not null,
   slug text not null unique,
   descricao text not null default '',
@@ -34,26 +34,26 @@ create table public.produtos (
   destaque boolean not null default false,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint produtos_nome_nao_vazio check (length(trim(nome)) > 0),
-  constraint produtos_promocao_menor_ou_igual check (
+  constraint summerlove_produtos_nome_nao_vazio check (length(trim(nome)) > 0),
+  constraint summerlove_produtos_promocao_menor_ou_igual check (
     preco_promocional_centavos is null or preco_promocional_centavos <= preco_centavos
   )
 );
 
-create table public.produto_imagens (
+create table public.summerlove_produto_imagens (
   id uuid primary key default gen_random_uuid(),
-  produto_id uuid not null references public.produtos (id) on delete cascade,
+  produto_id uuid not null references public.summerlove_produtos (id) on delete cascade,
   caminho_storage text not null,
   ordem integer not null default 0,
   texto_alternativo text not null default '',
   created_at timestamptz not null default now(),
-  constraint produto_imagens_caminho_nao_vazio check (length(trim(caminho_storage)) > 0),
+  constraint summerlove_produto_imagens_caminho_nao_vazio check (length(trim(caminho_storage)) > 0),
   unique (produto_id, ordem)
 );
 
-create table public.variacoes (
+create table public.summerlove_variacoes (
   id uuid primary key default gen_random_uuid(),
-  produto_id uuid not null references public.produtos (id) on delete cascade,
+  produto_id uuid not null references public.summerlove_produtos (id) on delete cascade,
   tamanho text,
   cor text,
   sku text unique,
@@ -61,13 +61,12 @@ create table public.variacoes (
   ativa boolean not null default true,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
-  constraint variacoes_opcao_nao_vazia check (
+  constraint summerlove_variacoes_opcao_nao_vazia check (
     tamanho is null or length(trim(tamanho)) > 0
   )
 );
 
-create index produtos_categoria_id_idx on public.produtos (categoria_id);
-create index produtos_status_idx on public.produtos (status);
-create index produto_imagens_produto_ordem_idx on public.produto_imagens (produto_id, ordem);
-create index variacoes_produto_id_idx on public.variacoes (produto_id);
-
+create index summerlove_produtos_categoria_id_idx on public.summerlove_produtos (categoria_id);
+create index summerlove_produtos_status_idx on public.summerlove_produtos (status);
+create index summerlove_produto_imagens_produto_ordem_idx on public.summerlove_produto_imagens (produto_id, ordem);
+create index summerlove_variacoes_produto_id_idx on public.summerlove_variacoes (produto_id);
