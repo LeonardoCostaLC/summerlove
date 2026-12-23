@@ -8,7 +8,7 @@ function TestRoutes() { return useRoutes(routes); }
 
 test.each([
   ['/', 'Vista os dias'],
-  ['/produto/vestido', 'Essa peça está na vitrine de demonstração.'],
+  ['/produto/vestido', 'Esta peça não está disponível.'],
   ['/sacola', 'Sua sacola está vazia.'],
   ['/checkout', 'As compras online ainda estão sendo preparadas.'],
   ['/admin', 'Entrar no painel'],
