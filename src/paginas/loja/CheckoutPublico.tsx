@@ -15,7 +15,7 @@ import {
 import { getSupabaseClient } from '../../lib/supabase';
 import { TurnstileWidget } from './TurnstileWidget';
 
-type EtapaCheckout = 'dados' | 'entrega' | 'revisao';
+type EtapaCheckout = 'dados' | 'entrega' | 'revisao' | 'pagamento';
 interface RegraFreteCheckout { uf: string; valor_centavos: number; prazo_minimo_dias: number; prazo_maximo_dias: number }
 interface PedidoCriado {
   pedido_id: string;
@@ -49,6 +49,8 @@ export function CheckoutPublico() {
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
   const [hasSession, setHasSession] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<PedidoCriado | null>(null);
+  const [paymentUrl, setPaymentUrl] = useState<string | null>(null);
+  const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   const client = getSupabaseClient();
   const subtotal = useMemo(() => subtotalSacola(items), [items]);
   const cartAvailable = !loadingCart && !cartError && sacolaDisponivelParaCheckout(items);
@@ -146,6 +148,15 @@ export function CheckoutPublico() {
       localStorage.removeItem(CHAVE_SACOLA);
       setItems([]);
       limparTentativaCheckout();
+      const { data: pagamento, error: pagamentoError } = await client.functions.invoke<{ url_redirect?: string; status_pagamento_sessao?: string; error?: string }>('processar-pagamento', {
+        body: { pedido_id: data.order.pedido_id, provedor: 'teste-provedor' },
+      });
+      if (pagamentoError || !pagamento?.url_redirect) {
+        setFormError('O pedido foi criado, mas não foi possível iniciar o pagamento. Tente novamente.');
+        return;
+      }
+      setPaymentUrl(pagamento.url_redirect);
+      setPaymentStatus(pagamento.status_pagamento_sessao ?? 'pendente');
     } catch {
       setFormError('Não foi possível conectar agora. Seus dados foram mantidos; tente novamente.');
     } finally {
@@ -167,12 +178,16 @@ export function CheckoutPublico() {
       <h2>Obrigada, {contact.nome.split(' ')[0]}.</h2>
       <p>Seu pedido <strong>{createdOrder.numero}</strong> está aguardando pagamento.</p>
       <p>Total do pedido: <strong>{currency.format(createdOrder.total_centavos / 100)}</strong></p>
-      <p>O pagamento online será habilitado na próxima etapa do projeto. Esta tela não informa que houve cobrança.</p>
+      {paymentUrl ? <>
+        <p>O pagamento será processado em ambiente de teste no provedor. Esta tela não informa que houve cobrança.</p>
+        <a className="dark-button" href={paymentUrl}>Ir para o pagamento de teste</a>
+        {paymentStatus && <p>Status da sessão de pagamento: {paymentStatus}</p>}
+      </> : <p>O pagamento online será habilitado na próxima etapa do projeto. Esta tela não informa que houve cobrança.</p>}
       <Link className="dark-button" to="/">Voltar para a loja</Link>
     </section> : cartAvailable && <>
       <ol className="checkout-steps" aria-label="Etapas do checkout">
-        {(['dados', 'entrega', 'revisao'] as const).map((entry, index) => <li key={entry} aria-current={step === entry ? 'step' : undefined}>
-          <span>{index + 1}</span>{entry === 'dados' ? 'Dados' : entry === 'entrega' ? 'Entrega' : 'Revisão'}
+        {(['dados', 'entrega', 'revisao', 'pagamento'] as const).map((entry, index) => <li key={entry} aria-current={step === entry ? 'step' : undefined}>
+          <span>{index + 1}</span>{entry === 'dados' ? 'Dados' : entry === 'entrega' ? 'Entrega' : entry === 'revisao' ? 'Revisão' : 'Pagamento'}
         </li>)}
       </ol>
       <form className="checkout-layout" onSubmit={step === 'revisao' ? createOrder : goNext} noValidate>

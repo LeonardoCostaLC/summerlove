@@ -34,6 +34,9 @@ create table public.summerlove_pedidos (
   endereco_entrega jsonb not null default '{}'::jsonb,
   provedor_pagamento text,
   pagamento_externo_id text unique,
+  url_redirect_pagamento text,
+  status_pagamento_sessao text default 'pendente'
+    check (status_pagamento_sessao in ('pendente', 'confirmado', 'cancelado', 'expirado')),
   expira_em timestamptz,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
