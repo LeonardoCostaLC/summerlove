@@ -1,7 +1,7 @@
 begin;
 select plan(21);
 
-select is(has_function_privilege('authenticated', 'public.summerlove_criar_pedido(text,jsonb,text,text,text,text,jsonb)', 'EXECUTE'), true, 'authenticated users can invoke trusted order RPC');
+select is(has_function_privilege('authenticated', 'public.summerlove_criar_pedido(text,jsonb,text,text,text,text,jsonb)', 'EXECUTE'), false, 'authenticated users cannot bypass T13 order safeguards');
 select is(has_function_privilege('anon', 'public.summerlove_criar_pedido(text,jsonb,text,text,text,text,jsonb)', 'EXECUTE'), false, 'anonymous users cannot invoke trusted order RPC');
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at)

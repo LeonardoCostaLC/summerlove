@@ -10,7 +10,7 @@ test.each([
   ['/', 'Vista os dias'],
   ['/produto/vestido', 'Esta peça não está disponível.'],
   ['/sacola', 'Sua sacola está vazia.'],
-  ['/checkout', 'As compras online ainda estão sendo preparadas.'],
+  ['/checkout', 'Finalizar compra'],
   ['/admin', 'Entrar no painel'],
 ])('entrada direta em %s', async (path, title) => {
   render(<AuthProvider><MemoryRouter initialEntries={[path]}><TestRoutes /></MemoryRouter></AuthProvider>);
