@@ -3,6 +3,7 @@ import { useAuth } from '../../funcionalidades/auth/useAuth';
 import { getSupabaseClient } from '../../lib/supabase';
 import type { Categoria, Produto, StatusProduto, Variacao } from '../../tipos/database';
 import { ProductImageManager } from './ProductImageManager';
+import { AdminPedidos } from './AdminPedidos';
 import {
   hasDuplicateVariation,
   isOutOfStock,
@@ -27,7 +28,7 @@ export function AdminHome() {
   const [variations, setVariations] = useState<Variacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [tab, setTab] = useState<'produtos' | 'categorias'>('produtos');
+  const [tab, setTab] = useState<'produtos' | 'categorias' | 'pedidos'>('produtos');
   const [editing, setEditing] = useState<Produto | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [name, setName] = useState('');
@@ -225,7 +226,7 @@ export function AdminHome() {
   return <main className="admin-shell">
     <header className="admin-bar"><div><span className="admin-kicker">SUMMER LOVE 027</span><h1>Seu cantinho de gestão</h1></div><button type="button" onClick={() => void signOut()}>Sair</button></header>
     <p className="admin-intro">Cuide das peças e novidades da sua loja.</p>
-    <div className="admin-tabs" role="tablist" aria-label="Catálogo"><button type="button" role="tab" aria-selected={tab === 'produtos'} onClick={() => { setTab('produtos'); setFormOpen(false); }}>Produtos</button><button type="button" role="tab" aria-selected={tab === 'categorias'} onClick={() => { setTab('categorias'); setFormOpen(false); }}>Categorias</button></div>
+    <div className="admin-tabs" role="tablist" aria-label="Catálogo"><button type="button" role="tab" aria-selected={tab === 'produtos'} onClick={() => { setTab('produtos'); setFormOpen(false); }}>Produtos</button><button type="button" role="tab" aria-selected={tab === 'categorias'} onClick={() => { setTab('categorias'); setFormOpen(false); }}>Categorias</button><button type="button" role="tab" aria-selected={tab === 'pedidos'} onClick={() => { setTab('pedidos'); setFormOpen(false); }}>Pedidos</button></div>
     {error && <div className="admin-error" role="alert"><span>{error}</span><button type="button" onClick={() => void load()}>Tentar novamente</button></div>}
     {loading ? <p className="admin-state" role="status">Carregando catálogo…</p> : !client ? <div className="admin-state"><p>O catálogo fica indisponível até conectar o ambiente Summer Love ao Supabase.</p></div> : tab === 'produtos' ? <section className="admin-panel">
       <div className="admin-panel-head"><h2>Produtos <span>{products.length}</span></h2><button className="admin-primary" type="button" onClick={() => startEdit()}>Novo produto <b>＋</b></button></div>
@@ -266,10 +267,10 @@ export function AdminHome() {
       </section>}
       {formOpen && editing && <ProductImageManager productId={editing.id} />}
       <div className="admin-product-list">{products.map(product => <article className="admin-product" key={product.id}><div className="admin-product-mark">♡</div><div className="admin-product-copy"><h3>{product.nome}</h3><p>{currency.format(product.preco_centavos / 100)} · {categories.find(c => c.id === product.categoria_id)?.nome ?? 'Sem categoria'}</p></div><span className={'admin-status is-' + product.status}>{product.status}</span><button type="button" onClick={() => startEdit(product)}>Editar</button>{product.status === 'publicado' || product.status === 'pausado' ? <button type="button" onClick={() => void cycleStatus(product)}>{product.status === 'publicado' ? 'Pausar' : 'Publicar'}</button> : null}{product.status !== 'arquivado' && <button type="button" onClick={() => void archiveProduct(product)}>Arquivar</button>}</article>)}</div>
-    </section> : <section className="admin-panel">
+    </section> : tab === 'categorias' ? <section className="admin-panel">
       <div className="admin-panel-head"><h2>Categorias <span>{categories.length}</span></h2></div>
       <form className="admin-category-form" onSubmit={createCategory}><label htmlFor="category-name">{editingCategoryId ? 'Editar categoria' : 'Nova categoria'}</label><input id="category-name" required maxLength={60} value={categoryName} onChange={e => setCategoryName(e.target.value)} placeholder="Ex. Moda praia" /><button className="admin-primary" disabled={saving}>{editingCategoryId ? 'Salvar' : 'Adicionar'}</button>{editingCategoryId && <button type="button" onClick={() => { setEditingCategoryId(null); setCategoryName(''); }}>Cancelar</button>}</form>
       {categories.length === 0 ? <div className="admin-empty"><h3>Nenhuma categoria cadastrada</h3><p>Crie categorias para organizar as peças.</p></div> : <div className="admin-category-list">{categories.map(category => <article key={category.id}><div><h3>{category.nome}</h3><p>/{category.slug}</p></div><span className={'admin-status ' + (category.ativa ? 'is-publicado' : 'is-pausado')}>{category.ativa ? 'Ativa' : 'Inativa'}</span><button type="button" onClick={() => { setEditingCategoryId(category.id); setCategoryName(category.nome); }}>Editar</button><button type="button" onClick={() => void toggleCategory(category)}>{category.ativa ? 'Desativar' : 'Ativar'}</button></article>)}</div>}
-    </section>}
+    </section> : <AdminPedidos />}
   </main>;
 }
