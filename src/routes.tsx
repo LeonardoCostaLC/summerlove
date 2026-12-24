@@ -6,6 +6,7 @@ import { LoginAdmin } from './paginas/admin/LoginAdmin';
 import { CatalogoPublico } from './paginas/loja/CatalogoPublico';
 import { ProdutoPublico } from './paginas/loja/ProdutoPublico';
 import { SacolaPublica } from './paginas/loja/SacolaPublica';
+import { CheckoutPublico } from './paginas/loja/CheckoutPublico';
 
 function Storefront() {
   return <div className="storefront">
@@ -47,7 +48,7 @@ export const routes = [
   { path: '/', Component: Storefront },
   { path: '/produto/:slug', Component: ProdutoPublico },
   { path: '/sacola', Component: SacolaPublica },
-  { path: '/checkout', Component: () => <main className="route-message"><h1>As compras online ainda estão sendo preparadas.</h1><a href="/">Voltar para a loja ↗</a></main> },
+  { path: '/checkout', Component: CheckoutPublico },
   { path: '/admin/login', Component: LoginAdmin },
   { path: '/admin', element: <RequireAdmin><AdminHome /></RequireAdmin> },
   { path: '*', Component: () => <h1>Página não encontrada</h1> },
