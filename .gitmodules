@@ -1,0 +1,3 @@
+[submodule "versoni"]
+	path = versoni
+	url = https://github.com/LeonardoCostaLC/versoni.git
