@@ -6,13 +6,13 @@
 
 ## 0. Andamento da execução
 
-Após a autorização para executar o plano, foram implementadas proteções para checkout de visitante e validade de pagamento, além da migration `20261226200000_summerlove_checkout_guardrails.sql`. A migration foi aplicada ao projeto Supabase Summer Love em 26/12/2026. O código passou pelos testes locais, typecheck, lint e build e foi enviado para a `main` do repositório canônico `versoni` no commit `a5d5352`. O ponteiro do submódulo e este plano ainda aguardam sincronização no repositório pai.
+Após a autorização para executar o plano, foram implementadas proteções para checkout de visitante e validade de pagamento, além da migration `20261226200000_summerlove_checkout_guardrails.sql`. A migration foi aplicada ao projeto Supabase Summer Love em 26/12/2026 e aparece no histórico remoto como `20261226174518 / summerlove_checkout_guardrails`. O código passou pelos testes locais, typecheck, lint e build e foi enviado para a `main` do repositório canônico `versoni` no commit `a5d5352`. As Edge Functions `criar-pedido` (v6) e `processar-pagamento` (v8) estão ativas no Supabase com `verify_jwt=false` preservado. O ponteiro do submódulo e este plano aguardam sincronização no repositório pai.
 
 | Frente | Resultado atual | Próximo bloqueio |
 |---|---|---|
-| CAPTCHA de visitante | Turnstile obrigatório no cliente e validado no servidor, com ação e hostname conferidos | Configurar `TURNSTILE_SECRET_KEY`, `TURNSTILE_ALLOWED_HOSTNAMES` e chave pública no ambiente; validar bundle/deploy da função |
-| Validade do pagamento | Link do Mercado Pago passa a expirar junto com a reserva; o servidor impede abrir sessão após o pedido expirar | Tratar pagamento aprovado recebido depois da expiração/reserva de estoque, com reconciliação operacional e caminho seguro de estorno |
-| Banco | Migration de proteção aplicada ao Supabase Summer Love; histórico remoto conferido antes da aplicação | Confirmar a migration no histórico e manter o espelho local dos testes alinhado |
+| CAPTCHA de visitante | Turnstile obrigatório no cliente e validado no servidor, com ação e hostname conferidos; função `criar-pedido` v6 ativa | Configurar `TURNSTILE_SECRET_KEY`, `TURNSTILE_ALLOWED_HOSTNAMES` e chave pública no ambiente |
+| Validade do pagamento | Link do Mercado Pago passa a expirar junto com a reserva; função `processar-pagamento` v8 ativa; servidor impede abrir sessão após o pedido expirar | Tratar pagamento aprovado recebido depois da expiração/reserva de estoque, com reconciliação operacional e caminho seguro de estorno |
+| Banco | Migration aplicada e confirmada no histórico remoto como `20261226174518 / summerlove_checkout_guardrails`; espelho local dos testes incluído | Nenhum bloqueio de migration identificado |
 | Qualidade local | 31 arquivos de teste / 234 testes; 8 suítes SQL PGlite / 242 assertions; typecheck, lint e build aprovados | Executar teste de empacotamento/deploy quando Docker estiver disponível |
 | Produção | Checkout deve continuar desligado | Há 0 produtos, variações e regras de frete cadastrados; pagamento e secrets ainda não estão configurados |
 
