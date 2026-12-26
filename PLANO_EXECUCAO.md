@@ -30,13 +30,13 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 
 ## Fase 3 — Paridade entre banco e testes
 
-**Status: correção local aplicada; validação automatizada pendente.**
+**Status: concluída.**
 
 - Alinhar o espelho PGlite da política de upload de imagens à migration de produção.
 - Manter documentadas as adaptações necessárias do PGlite.
 - Validar com `npm test` na raiz, além de lint, typecheck e build.
 
-Os quatro comandos foram iniciados, mas ficaram sem saída por cerca de um minuto; os processos Node permaneceram inativos e foram interrompidos. Uma tentativa isolada de `tsc --noEmit` também não terminou. Não há resultado de sucesso ou falha para esses comandos.
+`npm test` passou com 29 arquivos e 227 testes, além de 8 suítes SQL com 241 assertions. Lint, typecheck e build passaram. O build emite aviso de chunk JavaScript de 704,60 kB, acima do limite de 500 kB. O travamento inicial veio de arquivos TypeScript `dataless` no File Provider; recriar `node_modules` offline resolveu. O teste `securitySelected.test.ts` foi atualizado para buscar as migrations preservadas em `supabase/legacy-migrations/`.
 
 **Critério de conclusão:** os testes exercitam as mesmas permissões de leitura, inserção, atualização e exclusão definidas para imagens em produção.
 
@@ -45,7 +45,8 @@ Os quatro comandos foram iniciados, mas ficaram sem saída por cerca de um minut
 **Status: parcialmente pendente de validação no ambiente real.**
 
 - A verificação HTTP pública de `/`, `/sacola`, `/checkout`, `/entrar`, `/conta`, `/pedido/teste` e `/admin` respondeu `200` em todas as rotas. Isso confirma resposta da SPA, sem validar os fluxos internos nem identificar a revisão publicada.
-- Identificar qual revisão está ativa no site.
+- Os bundles JavaScript e CSS servidos pelo domínio são byte a byte iguais aos gerados pelo build local. Isso confirma que o frontend publicado corresponde ao artefato local verificado.
+- Confirmar a revisão Git da publicação quando o provedor a expuser; o domínio só retornou um identificador de deployment.
 - Validar o painel com conta admin e MFA/TOTP.
 - Revisar o catálogo, estoque e regras de entrega com dados reais.
 - Homologar criação do pedido, Mercado Pago e webhook em ambiente apropriado.
@@ -55,5 +56,5 @@ Os quatro comandos foram iniciados, mas ficaram sem saída por cerca de um minut
 
 - Foi aplicada somente a migration de Storage `20261226161650_summerlove_storage_imagens_edicao`.
 - Nenhum deploy foi feito.
-- Suíte, lint, typecheck e build foram tentados, mas não terminaram; permanecem sem resultado.
+- Suíte, lint, typecheck e build passaram; o chunk principal ainda está acima do limite de 500 kB.
 - A ativação do checkout online permanece pendente de credenciais e homologação do fluxo.
