@@ -48,11 +48,14 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 - Os bundles JavaScript e CSS servidos pelo domínio são byte a byte iguais aos gerados pelo build local. Isso confirma que o frontend publicado corresponde ao artefato local verificado.
 - As três Edge Functions de pedidos e pagamento estão ativas; os fontes publicados coincidem byte a byte com os arquivos locais.
 - Uma chamada controlada com corpo inválido a `processar-pagamento` respondeu `503 payment_not_configured`, antes de validar pedido ou fazer qualquer chamada de pagamento. A configuração exigida pelo checkout está incompleta; não foi criado pedido nem alterado secret.
+- Consulta agregada somente leitura ao banco encontrou 0 produtos, 0 produtos publicados, 0 variações, 0 variações publicadas com estoque e 0 UFs com frete ativo. A loja ainda não tem dados reais para apresentar nem para calcular entrega.
 - Confirmar a revisão Git da publicação quando o provedor a expuser; o domínio só retornou um identificador de deployment.
 - Validar o painel com conta admin e MFA/TOTP.
 - Revisar o catálogo, estoque e regras de entrega com dados reais.
 - Homologar criação do pedido, Mercado Pago e webhook em ambiente apropriado.
 - Só então decidir a ativação do checkout online.
+
+O cadastro real do catálogo e as regras de frete dependem dos dados comerciais da loja. Não preencher esses registros com valores demonstrativos.
 
 ## Limites desta execução
 
@@ -61,3 +64,4 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 - Suíte, lint, typecheck e build passaram; o chunk principal ainda está acima do limite de 500 kB.
 - A ativação do checkout online permanece pendente de credenciais e homologação do fluxo.
 - O endpoint real de pagamento ainda responde `payment_not_configured`; não ativar o checkout até completar a configuração e a homologação.
+- O Supabase está sem produtos e sem regras de frete ativas; catálogo e valores comerciais precisam ser fornecidos pela operação da loja.
