@@ -46,6 +46,8 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 
 - A verificação HTTP pública de `/`, `/sacola`, `/checkout`, `/entrar`, `/conta`, `/pedido/teste` e `/admin` respondeu `200` em todas as rotas. Isso confirma resposta da SPA, sem validar os fluxos internos nem identificar a revisão publicada.
 - Os bundles JavaScript e CSS servidos pelo domínio são byte a byte iguais aos gerados pelo build local. Isso confirma que o frontend publicado corresponde ao artefato local verificado.
+- As três Edge Functions de pedidos e pagamento estão ativas; os fontes publicados coincidem byte a byte com os arquivos locais.
+- Uma chamada controlada com corpo inválido a `processar-pagamento` respondeu `503 payment_not_configured`, antes de validar pedido ou fazer qualquer chamada de pagamento. A configuração exigida pelo checkout está incompleta; não foi criado pedido nem alterado secret.
 - Confirmar a revisão Git da publicação quando o provedor a expuser; o domínio só retornou um identificador de deployment.
 - Validar o painel com conta admin e MFA/TOTP.
 - Revisar o catálogo, estoque e regras de entrega com dados reais.
@@ -58,3 +60,4 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 - Nenhum deploy foi feito.
 - Suíte, lint, typecheck e build passaram; o chunk principal ainda está acima do limite de 500 kB.
 - A ativação do checkout online permanece pendente de credenciais e homologação do fluxo.
+- O endpoint real de pagamento ainda responde `payment_not_configured`; não ativar o checkout até completar a configuração e a homologação.
