@@ -36,7 +36,7 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 - Manter documentadas as adaptações necessárias do PGlite.
 - Validar com `npm test` na raiz, além de lint, typecheck e build.
 
-`npm test` passou com 29 arquivos e 227 testes, além de 8 suítes SQL com 241 assertions. Lint, typecheck e build passaram. O build emite aviso de chunk JavaScript de 704,60 kB, acima do limite de 500 kB. O travamento inicial veio de arquivos TypeScript `dataless` no File Provider; recriar `node_modules` offline resolveu. O teste `securitySelected.test.ts` foi atualizado para buscar as migrations preservadas em `supabase/legacy-migrations/`.
+`npm test` passou com 29 arquivos e 227 testes, além de 8 suítes SQL com 241 assertions. Lint, typecheck e build passaram. Para reduzir o bundle inicial, as páginas passaram a carregar sob demanda por rota: o chunk principal caiu de 704,60 kB (204,34 kB gzip) para 565,89 kB (167,94 kB gzip), redução de cerca de 19,7% no tamanho sem compressão. O aviso do Vite continua porque o chunk ainda supera 500 kB. Os testes, lint, typecheck e build foram repetidos após a mudança e passaram. O travamento inicial veio de arquivos TypeScript `dataless` no File Provider; recriar `node_modules` offline resolveu. O teste `securitySelected.test.ts` foi atualizado para buscar as migrations preservadas em `supabase/legacy-migrations/`.
 
 **Critério de conclusão:** os testes exercitam as mesmas permissões de leitura, inserção, atualização e exclusão definidas para imagens em produção.
 
@@ -54,6 +54,7 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 - Revisar o catálogo, estoque e regras de entrega com dados reais.
 - Homologar criação do pedido, Mercado Pago e webhook em ambiente apropriado.
 - Só então decidir a ativação do checkout online.
+- Publicar a divisão por rota e conferir no ambiente publicado os chunks carregados para loja e painel; a melhoria está validada localmente e ainda não foi implantada.
 
 O cadastro real do catálogo e as regras de frete dependem dos dados comerciais da loja. Não preencher esses registros com valores demonstrativos.
 
@@ -61,7 +62,7 @@ O cadastro real do catálogo e as regras de frete dependem dos dados comerciais 
 
 - Foi aplicada somente a migration de Storage `20261226161650_summerlove_storage_imagens_edicao`.
 - Nenhum deploy foi feito.
-- Suíte, lint, typecheck e build passaram; o chunk principal ainda está acima do limite de 500 kB.
+- Suíte, lint, typecheck e build passaram; o chunk principal caiu para 565,89 kB, mas ainda está acima do limite de 500 kB. A divisão por rota ainda não foi implantada.
 - A ativação do checkout online permanece pendente de credenciais e homologação do fluxo.
 - O endpoint real de pagamento ainda responde `payment_not_configured`; não ativar o checkout até completar a configuração e a homologação.
 - O Supabase está sem produtos e sem regras de frete ativas; catálogo e valores comerciais precisam ser fornecidos pela operação da loja.
