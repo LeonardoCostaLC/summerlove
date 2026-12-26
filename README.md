@@ -2,7 +2,7 @@
 
 ## Aplicação oficial
 
-A aplicação ativa da loja fica no submódulo [`versoni`](versoni/). O código React na raiz é uma versão anterior mantida no histórico; novas funcionalidades devem ser feitas no submódulo.
+A aplicação ativa da loja fica no submódulo [`versoni`](versoni/). O código React na raiz continua no repositório como uma versão anterior; novas funcionalidades devem ser feitas no submódulo.
 
 O plano e o registro de execução estão em [`PLANO_EXECUCAO.md`](PLANO_EXECUCAO.md).
 
