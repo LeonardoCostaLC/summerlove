@@ -19,13 +19,14 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 
 ## Fase 2 — Segurança do caminho de migrations
 
-**Status: executada localmente, sem alteração no banco remoto.**
+**Status: executada localmente e aplicada ao Supabase.**
 
 - Consultar o histórico remoto antes de reorganizar migrations.
 - Preservar os três arquivos legados do LC PRO fora de `supabase/migrations/`, pois essa é a pasta lida pelo Supabase CLI.
-- Registrar a migration local de edição de imagens como pendente de reconciliação, pois ela não constava no histórico remoto consultado.
+- Aplicar a migration de edição de imagens depois de confirmar que ainda não havia política com esse nome.
+- Registrar no arquivo o timestamp gerado pelo Supabase (`20261226161650`) e conferir a política em `pg_policies`.
 
-**Critério de conclusão:** migrations legadas permanecem preservadas fora do diretório de aplicação, e nenhuma migration é publicada por esta fase.
+**Critério de conclusão:** migrations legadas permanecem fora do diretório de aplicação e a migration aplicada aparece no histórico remoto com sua política registrada.
 
 ## Fase 3 — Paridade entre banco e testes
 
@@ -39,17 +40,17 @@ Manter uma única aplicação oficial, impedir que migrations do LC PRO entrem n
 
 ## Fase 4 — Validação de operação
 
-**Status: pendente de validação no ambiente real.**
+**Status: parcialmente pendente de validação no ambiente real.**
 
 - Conferir as rotas da aplicação publicada e identificar qual revisão está ativa.
 - Validar o painel com conta admin e MFA/TOTP.
 - Revisar o catálogo, estoque e regras de entrega com dados reais.
 - Homologar criação do pedido, Mercado Pago e webhook em ambiente apropriado.
-- Só então decidir a ativação do checkout online e a aplicação da migration pendente de edição de imagens.
+- Só então decidir a ativação do checkout online.
 
 ## Limites desta execução
 
-- Nenhuma migration foi aplicada ao Supabase.
+- Foi aplicada somente a migration de Storage `20261226161650_summerlove_storage_imagens_edicao`.
 - Nenhum deploy foi feito.
 - A suíte, lint, typecheck e build ainda não foram executados nesta etapa.
 - A ativação do checkout online permanece pendente de credenciais e homologação do fluxo.

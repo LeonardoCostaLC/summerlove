@@ -37,7 +37,7 @@ Assim, o repositório principal aponta para uma versão reproduzível da aplica�
 
 As migrations oficiais da Summer Love ficam em `versoni/supabase/migrations/`; os testes SQL locais ficam em `versoni/testes/banco/`. As migrations legadas do LC PRO foram retiradas da pasta lida pelo Supabase CLI e estão preservadas em `versoni/supabase/legacy-migrations/`.
 
-A migration local `20261226120000_summerlove_storage_imagens_edicao.sql` ainda não consta no histórico remoto consultado em 26/12/2026. Ela não foi aplicada ao banco. Antes de publicar alterações de banco, conferir a lista atual de migrations e validar a alteração localmente.
+A migration `20261226161650_summerlove_storage_imagens_edicao.sql` foi aplicada ao Supabase em 26/12/2026 e confirmada no histórico e em `pg_policies`. Antes de publicar novas alterações de banco, conferir novamente o histórico remoto e validar a alteração localmente.
 
 ## Limite de publicação
 
