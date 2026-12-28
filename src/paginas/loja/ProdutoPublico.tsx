@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { carregarProdutoPublico, lerSacola, adicionarNaSacola, CHAVE_SACOLA, type ProdutoDetalhePublico } from '../../funcionalidades/catalogo/produtoPublico';
 import { itensDemonstracao } from '../../funcionalidades/catalogo/catalogoPublico';
 import { getSupabaseClient } from '../../lib/supabase';
+import { usePageMeta, SITE_URL } from '../../funcionalidades/seo/usePageMeta';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -18,6 +19,22 @@ export function ProdutoPublico() {
   const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState('');
   const demo = !client ? itensDemonstracao.find(item => item.slug === slug) : undefined;
+  usePageMeta({
+    title: details?.produto.nome ?? demo?.nome,
+    description: details?.produto.descricao ?? demo?.descricao,
+    canonical: `/produto/${slug}`,
+    ogType: 'product',
+    product: details
+      ? {
+          name: details.produto.nome,
+          description: details.produto.descricao,
+          images: details.imagens.map(img => img.url ?? '').filter(Boolean),
+          price: price,
+          availability: details.variacoes.some(v => v.estoque > 0) ? 'in_stock' : 'out_of_stock',
+          url: `${SITE_URL}/produto/${slug}`,
+        }
+      : undefined,
+  });
 
   const load = useCallback(async () => {
     if (!client) return;

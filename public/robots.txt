@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /sacola
+Disallow: /checkout
+Disallow: /admin
+Disallow: /login
+
+Sitemap: https://summerlove027.com.br/sitemap.xml

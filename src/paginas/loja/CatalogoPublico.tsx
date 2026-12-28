@@ -2,10 +2,17 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getSupabaseClient } from '../../lib/supabase';
 import { carregarCatalogoPublico, filtrarCatalogo, itensDemonstracao, type ItemCatalogo, type OrdenacaoCatalogo } from '../../funcionalidades/catalogo/catalogoPublico';
 import type { Categoria } from '../../tipos/database';
+import { usePageMeta } from '../../funcionalidades/seo/usePageMeta';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export function CatalogoPublico() {
+  usePageMeta({
+    title: 'Coleção de verão — Summer Love 027',
+    description: 'Escolhas de looks e peças de verão da Summer Love 027: moda praia, looks leves, para sair e novidades. Peças selecionadas para levar o verão com você.',
+    canonical: '/#colecao',
+    ogType: 'website',
+  });
   const client = getSupabaseClient();
   const [items, setItems] = useState<ItemCatalogo[]>(client ? [] : itensDemonstracao);
   const [categories, setCategories] = useState<Categoria[]>([]);

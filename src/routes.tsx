@@ -7,8 +7,16 @@ import { CatalogoPublico } from './paginas/loja/CatalogoPublico';
 import { ProdutoPublico } from './paginas/loja/ProdutoPublico';
 import { SacolaPublica } from './paginas/loja/SacolaPublica';
 import { CheckoutPublico } from './paginas/loja/CheckoutPublico';
+import { usePageMeta } from './funcionalidades/seo/usePageMeta';
 
 function Storefront() {
+  usePageMeta({
+    title: 'Summer Love 027 — Loja de roupas e acessórios femininos',
+    description: 'Looks femininos para o verão. Peças selecionadas para você se sentir linda, leve e inteiramente você. Envio para todo o Brasil a partir de Vila Velha, ES.',
+    canonical: '/',
+    ogType: 'website',
+  });
+
   return <div className="storefront">
     <div className="announcement">Vila Velha, ES · Enviamos para todo o Brasil <span>♡</span></div>
     <header className="shop-header">
