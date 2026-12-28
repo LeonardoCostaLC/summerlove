@@ -100,7 +100,7 @@ export function AdminPedidos() {
 
   return <main className="admin-shell">
     <header className="admin-bar"><div><span className="admin-kicker">SUMMER LOVE 027</span><h1>Pedidos</h1></div><button type="button" onClick={() => void signOut()}>Sair</button></header>
-    <p className="admin-intto">Gerencie os pedidos da sua loja.</p>
+    <p className="admin-intro">Gerencie os pedidos da sua loja.</p>
     {error && <div className="admin-error" role="alert"><span>{error}</span><button type="button" onClick={() => void load()}>Tentar novamente</button></div>}
     {loading ? <p className="admin-state" role="status">Carregando pedidos…</p> : !client ? <div className="admin-state"><p>Os pedidos ficam indisponíveis até conectar o ambiente Summer Love ao Supabase.</p></div> : <section className="admin-panel">
       <div className="admin-panel-head"><h2>Pedidos <span>{pedidosFiltrados.length}</span></h2></div>

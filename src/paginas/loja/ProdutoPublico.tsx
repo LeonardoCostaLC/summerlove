@@ -19,9 +19,12 @@ export function ProdutoPublico() {
   const [activeImage, setActiveImage] = useState(0);
   const [notice, setNotice] = useState('');
   const demo = !client ? itensDemonstracao.find(item => item.slug === slug) : undefined;
+  const price = details?.produto.preco_promocional_centavos ?? details?.produto.preco_centavos ?? (demo?.precoCentavos ?? 0);
+  const productName = details?.produto.nome ?? demo?.nome ?? '';
+  const productDescription = details?.produto.descricao ?? demo?.descricao ?? '';
   usePageMeta({
-    title: details?.produto.nome ?? demo?.nome,
-    description: details?.produto.descricao ?? demo?.descricao,
+    title: productName,
+    description: productDescription,
     canonical: `/produto/${slug}`,
     ogType: 'product',
     product: details
@@ -29,7 +32,7 @@ export function ProdutoPublico() {
           name: details.produto.nome,
           description: details.produto.descricao,
           images: details.imagens.map(img => img.url ?? '').filter(Boolean),
-          price: price,
+          price,
           availability: details.variacoes.some(v => v.estoque > 0) ? 'in_stock' : 'out_of_stock',
           url: `${SITE_URL}/produto/${slug}`,
         }
@@ -55,7 +58,6 @@ export function ProdutoPublico() {
   useEffect(() => { void load(); }, [load]);
 
   const selected = useMemo(() => details?.variacoes.find(variation => variation.id === selectedVariation), [details, selectedVariation]);
-  const price = details?.produto.preco_promocional_centavos ?? details?.produto.preco_centavos ?? (demo?.precoCentavos ?? 0);
 
   function addToBag() {
     if (!details || !selected || quantity < 1 || quantity > selected.estoque) return;
@@ -110,7 +112,7 @@ export function ProdutoPublico() {
           </select></label>
           {selected && <p className="stock-hint">{selected.estoque > 0 ? `${selected.estoque} disponível${selected.estoque === 1 ? '' : 'is'}` : 'Esgotada'}</p>}
           <label>Quantidade<input type="number" min="1" max={selected?.estoque ?? 1} value={quantity} disabled={!selected || selected.estoque <= 0} onChange={event => setQuantity(Math.max(1, Math.min(selected?.estoque ?? 1, Number(event.target.value) || 1)))} /></label>
-          <button className="dark-button" type="button" disabled={!selected || selected.estoque <= 0} onClick={addToBag}>Adicionar à sacola ↗</button>
+          <button className="pink-button" type="button" disabled={!selected || selected.estoque <= 0} onClick={addToBag}>Adicionar à sacola ↗</button>
           {!details.variacoes.some(variation => variation.estoque > 0) && <p className="catalog-state">Esta peça está indisponível no momento.</p>}
         </>}
         {notice && <p role="status">{notice}</p>}
